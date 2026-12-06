@@ -57,7 +57,7 @@ Para **compilar** desde el código:
 ## Instalación y compilación
 
 ```bash
-git clone https://github.com/DevAlezzinMontana/durty-cars-tool.git
+git clone https://github.com/AlezzinMontaD3LL/durty-cars-tool.git
 cd durty-cars-tool
 
 # Compilar
@@ -163,6 +163,6 @@ Distribuido bajo licencia **MIT**. Consulta [LICENSE](LICENSE).
 
 **© 2026 AlezzinMontana.DLL**
 
-Hecho por [AlezzinMontana.DLL](https://github.com/DevAlezzinMontana)
+Hecho por [AlezzinMontana.DLL](https://github.com/AlezzinMontaD3LL)
 
 </div>
