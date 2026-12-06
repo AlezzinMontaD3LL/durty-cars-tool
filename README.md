@@ -70,9 +70,7 @@ dotnet run --project src/DurtyCarsTool.App
 ### Generar un ejecutable
 
 ```bash
-dotnet publish src/DurtyCarsTool.App/DurtyCarsTool.App.csproj ^
-  -c Release -r win-x64 --self-contained false ^
-  -p:PublishSingleFile=true
+dotnet publish src/DurtyCarsTool.App/DurtyCarsTool.App.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
 ```
 
 El resultado queda en `src/DurtyCarsTool.App/bin/Release/net9.0-windows/win-x64/publish/`.
