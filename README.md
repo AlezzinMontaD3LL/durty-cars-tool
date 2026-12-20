@@ -23,11 +23,13 @@
 
 - **Arrastra y suelta** archivos `.yft`, `.ytd`, `.ydr`, `.ybn`, `.ydd`, `.meta`, `.awc`, `.dat` y `.rel`, o una carpeta completa.
 - Agrupa automáticamente los archivos por vehículo y detecta modelos, texturas, mods y archivos extra.
+- Reconoce **coches y motos** (tipo, layout, audio, cámara y handling `CCarHandlingData` / `CBikeHandlingData`).
 - Editor por vehículo: **código spawn**, nombre visible, marca, clase, tipo, audio y layout.
 - **Valida** spawns duplicados, modelos ausentes, archivos repetidos y cambios de nombre.
-- **Genera los metas que falten**: `vehicles.meta`, `carvariations.meta`, `carcols.meta`, `handling.meta` y `vehiclelayouts.meta`.
+- **Genera los metas que falten**: `vehicles.meta`, `carvariations.meta` y `handling.meta`.
+- **Respeta tus metas**: si el mod trae `carcols.meta`, `vehiclelayouts.meta`, `vehicles.meta` o cualquier otro `.meta`, se copia tal cual en `data/`. Si hay `vehicles.meta` o `carvariations.meta` propios, bloquea el renombrado automático para no romper referencias.
 - Copia los archivos a `stream/` y los renombra si cambias el spawn.
-- Crea el `fxmanifest.lua` con autor, descripción, archivos y data files.
+- Crea `fxmanifest.lua` con autor, descripción, archivos y `data_file`, además de `vehicle_names.lua` y un `README.md` del recurso.
 - Incluye audio (`audio/` y `data_file`) cuando el pack lo necesita.
 - Guarda y abre proyectos `.durtycars` para seguir trabajando otro día.
 - Exporta la carpeta del recurso y, si quieres, un **ZIP** listo para subir.
@@ -40,12 +42,19 @@
 
 ---
 
+## Descarga
+
+- **Listo para usar:** descarga `DurtyCarsTool-v1.0.0-win-x64.zip` desde [Releases](https://github.com/AlezzinMontaD3LL/durty-cars-tool/releases/latest), descomprime y ejecuta `DurtyCarsTool.exe`. Es autocontenido: no necesitas instalar .NET.
+- **Desde el código:** clona el repositorio y compílalo (ver [Instalación y compilación](#instalación-y-compilación)).
+
+---
+
 ## Requisitos
 
 Para **usar** la herramienta:
 
-- Windows 10 u 11.
-- El ejecutable publicado, o el **.NET 9 Desktop Runtime**.
+- Windows 10 u 11 (x64).
+- El ejecutable publicado (no requiere .NET instalado).
 
 Para **compilar** desde el código:
 
@@ -56,32 +65,35 @@ Para **compilar** desde el código:
 
 ## Instalación y compilación
 
-```bash
+```powershell
 git clone https://github.com/AlezzinMontaD3LL/durty-cars-tool.git
 cd durty-cars-tool
 
-# Compilar
+# Compilar y ejecutar en desarrollo
 dotnet build DurtyCarsTool.sln -c Release
-
-# Ejecutar
 dotnet run --project src/DurtyCarsTool.App
+
+# Compilar, probar, publicar el ejecutable y crear el ZIP
+.\build.ps1
 ```
 
-### Generar un ejecutable
+`.\build.ps1` deja el ejecutable en `dist\Durty Cars Tool\DurtyCarsTool.exe` y el ZIP en `dist\DurtyCarsTool-v1.0.0-win-x64.zip`.
 
-```bash
-dotnet publish src/DurtyCarsTool.App/DurtyCarsTool.App.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
+### Generar un ejecutable manualmente
+
+```powershell
+dotnet publish src/DurtyCarsTool.App/DurtyCarsTool.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o "dist/Durty Cars Tool"
 ```
 
-El resultado queda en `src/DurtyCarsTool.App/bin/Release/net9.0-windows/win-x64/publish/`.
+El resultado queda en `dist/Durty Cars Tool/`. Usa `--self-contained false` si prefieres un ejecutable ligero que dependa del .NET 9 Desktop Runtime.
 
 ### Pruebas
 
-```bash
+```powershell
 dotnet run --project tests/DurtyCarsTool.Tests -c Release
 ```
 
-El proyecto de pruebas incluye comprobaciones de escaneo, agrupación, generación de metas y construcción de recursos.
+El proyecto de pruebas incluye comprobaciones de escaneo, agrupación, generación de metas, motos, renombrado, bloqueo de metas propios, proyectos `.durtycars` y construcción de recursos con ZIP.
 
 ---
 
@@ -110,20 +122,22 @@ El proyecto de pruebas incluye comprobaciones de escaneo, agrupación, generaci�
 ```text
 mi_pack/
 ├─ fxmanifest.lua
-├─ vehicles.meta
-├─ carvariations.meta
-├─ carcols.meta
-├─ handling.meta
-├─ vehiclelayouts.meta
+├─ vehicle_names.lua      # nombres visibles (si la opción está activada)
+├─ README.md
+├─ data/
+│  ├─ vehicles.meta
+│  ├─ carvariations.meta
+│  ├─ handling.meta
+│  └─ ...                 # metas propios del mod, copiados tal cual
 ├─ stream/
 │  ├─ adder.yft
 │  ├─ adder_hi.yft
 │  ├─ adder.ytd
 │  └─ ...
-└─ audio/            # solo si el pack incluye audio
+└─ audio/                 # solo si el pack incluye audio
 ```
 
-> Los metas que ya traiga tu mod se respetan. La herramienta solo genera los que faltan y avisa cuando detecta datos que debes revisar a mano.
+> Los metas que ya traiga tu mod se respetan: la herramienta solo genera los que faltan y avisa cuando detecta datos que debes revisar a mano. El handling generado sirve para coches y motos; para barcos, aviones o vehículos especiales conviene incluir el `handling.meta` original.
 
 ---
 
@@ -132,6 +146,7 @@ mi_pack/
 ```text
 durty-cars-tool/
 ├─ DurtyCarsTool.sln
+├─ build.ps1                   # Compila, prueba, publica y empaqueta
 ├─ src/
 │  ├─ DurtyCarsTool.App/      # Interfaz WPF, vista y servicios de la app
 │  └─ DurtyCarsTool.Core/     # Escaneo, agrupación, metas y construcción
